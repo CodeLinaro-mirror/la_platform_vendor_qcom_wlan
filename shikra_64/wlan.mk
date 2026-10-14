@@ -1,9 +1,18 @@
+TARGET_WLAN_CHIP := wlan wcn7760
+
 WLAN_CHIPSET := qca_cld3
 
 #WPA
 WPA := wpa_cli
 
+TARGET_MULTI_WLAN := true
+
+ifneq ($(TARGET_WLAN_CHIP),)
+PRODUCT_PACKAGES += $(foreach chip, $(TARGET_WLAN_CHIP), $(WLAN_CHIPSET)_$(chip).ko)
+else
 PRODUCT_PACKAGES += $(WLAN_CHIPSET)_wlan.ko
+endif
+
 PRODUCT_PACKAGES += $(WPA)
 PRODUCT_PACKAGES += ctrlapp_dut
 
@@ -19,8 +28,17 @@ ifeq ($(BOARD_WLAN_DIR),)
     BOARD_WLAN_DIR := device/qcom/wlan
 endif
 
+# Copy chip specific INI files if TARGET_WLAN_CHIP is defined
+ifneq ($(TARGET_WLAN_CHIP),)
 PRODUCT_COPY_FILES += \
-	$(BOARD_WLAN_DIR)/shikra_64/WCNSS_qcom_cfg.ini:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/WCNSS_qcom_cfg.ini \
+       $(foreach chip, $(TARGET_WLAN_CHIP), \
+       $(BOARD_WLAN_DIR)/shikra_64/WCNSS_qcom_cfg_$(chip).ini:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/$(chip)/WCNSS_qcom_cfg.ini)
+else
+        PRODUCT_COPY_FILES += \
+				device/qcom/wlan/shikra_64/WCNSS_qcom_cfg.ini:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/WCNSS_qcom_cfg.ini
+endif
+
+PRODUCT_COPY_FILES += \
 	$(BOARD_WLAN_DIR)/shikra_64/wpa_supplicant_overlay.conf:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/wpa_supplicant_overlay.conf \
 	$(BOARD_WLAN_DIR)/shikra_64/p2p_supplicant_overlay.conf:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/p2p_supplicant_overlay.conf \
 	$(BOARD_WLAN_DIR)/shikra_64/icm.conf:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/icm.conf
@@ -37,6 +55,8 @@ PRODUCT_PACKAGES += wlan_firmware_service.ko
 PRODUCT_PACKAGES += cnss_prealloc.ko
 PRODUCT_PACKAGES += cnss_utils.ko
 PRODUCT_PACKAGES += cnss_nl.ko
+PRODUCT_PACKAGES += cnss2.ko
+PRODUCT_PACKAGES += cnss_plat_ipc_qmi_svc.ko
 
 WLAN_PLATFORM_KBUILD_OPTIONS := CONFIG_CNSS_OUT_OF_TREE=y CONFIG_ICNSS2=m \
 				CONFIG_ICNSS2_QMI=y CONFIG_CNSS_QMI_SVC=m \
