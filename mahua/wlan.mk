@@ -24,7 +24,7 @@ $(call soong_config_set,qtiwlan,hwasan,false)
 $(call soong_config_set,qtiwlan,hy11,false)
 $(call soong_config_set,qtiwlan,hy22,false)
 
-TARGET_WLAN_CHIP := kiwi_v2 wcn7760
+TARGET_WLAN_CHIP := wcn7760
 WLAN_CHIPSET := qca_cld3
 
 # Force chip-specific DLKM name
@@ -62,7 +62,6 @@ endif
 ifneq ($(wildcard $(QCPATH)/wlan/utils),)
 WLAN_MODULES_VENDOR += qsh_wifi_test
 WLAN_MODULES_VENDOR += init.vendor.wlan.rc
-WLAN_MODULES_VENDOR += wificfrtool
 WLAN_MODULES_VENDOR += athdiag
 WLAN_MODULES_VENDOR += hal_proxy_daemon
 WLAN_MODULES_VENDOR += spectraltool
@@ -115,9 +114,6 @@ ifneq ($(TARGET_WLAN_CHIP),)
 	PRODUCT_COPY_FILES += \
 			      $(foreach chip, $(TARGET_WLAN_CHIP), \
 			      device/qcom/wlan/mahua/WCNSS_qcom_cfg_$(chip).ini:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/$(chip)/WCNSS_qcom_cfg.ini)
-	PRODUCT_COPY_FILES += \
-                              $(foreach chip, $(TARGET_WLAN_CHIP), \
-                              device/qcom/wlan/mahua/WCNSS_qcom_cfg_$(chip).ini:$(TARGET_COPY_OUT_VENDOR)/firmware/wlan/qca_cld/$(chip)/WCNSS_qcom_cfg.ini)
 else
 	PRODUCT_COPY_FILES += \
 			      device/qcom/wlan/mahua/WCNSS_qcom_cfg.ini:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/WCNSS_qcom_cfg.ini
@@ -138,6 +134,12 @@ WIFI_HIDL_FEATURE_DUAL_INTERFACE := true
 
 # Enable SAP + SAP Feature.
 QC_WIFI_HIDL_FEATURE_DUAL_AP := true
+
+# Enable CONFIG_IEEE80211AX
+WIFI_FEATURE_SUPPLICANT_11AX := true
+
+# Enable CONFIG_IEEE80211BE
+WIFI_FEATURE_SUPPLICANT_11BE := true
 
 # Enable vendor properties.
 PRODUCT_PROPERTY_OVERRIDES += \
